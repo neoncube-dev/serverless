@@ -893,6 +893,42 @@ describe('AwsCompileFunctions', () => {
       });
     });
 
+    it('should support function recursiveLoop set to Allow', async () => {
+      awsCompileFunctions.serverless.service.functions = {
+        func: {
+          handler: 'func.function.handler',
+          name: 'new-service-dev-func',
+          recursiveLoop: 'Allow',
+          versionFunction: false,
+        },
+      };
+
+      return expect(awsCompileFunctions.compileFunctions()).to.be.fulfilled.then(() => {
+        expect(
+          awsCompileFunctions.serverless.service.provider.compiledCloudFormationTemplate.Resources
+            .FuncLambdaFunction.Properties.RecursiveLoop
+        ).to.equal('Allow');
+      });
+    });
+
+    it('should support function recursiveLoop set to Terminate', async () => {
+      awsCompileFunctions.serverless.service.functions = {
+        func: {
+          handler: 'func.function.handler',
+          name: 'new-service-dev-func',
+          recursiveLoop: 'Terminate',
+          versionFunction: false,
+        },
+      };
+
+      return expect(awsCompileFunctions.compileFunctions()).to.be.fulfilled.then(() => {
+        expect(
+          awsCompileFunctions.serverless.service.provider.compiledCloudFormationTemplate.Resources
+            .FuncLambdaFunction.Properties.RecursiveLoop
+        ).to.equal('Terminate');
+      });
+    });
+
     it('should set function declared reserved concurrency limit even if it is zero', async () => {
       const s3Folder = awsCompileFunctions.serverless.service.package.artifactDirectoryName;
       const s3FileName = awsCompileFunctions.serverless.service.package.artifact
